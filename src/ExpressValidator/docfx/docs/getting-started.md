@@ -35,3 +35,27 @@ if(!result.IsValid)
     //As usual with validation result...
 }
 ```
+
+## Reusable Validation Profiles
+
+Derive from `ValidationProfile<T>` to package rules for reuse, then pass the profile to `ExpressValidator.For<T>(profile)` or add it to an `ExpressValidatorBuilder<T>` with `AddProfile`.
+
+```csharp
+public sealed class ObjToValidateProfile : ValidationProfile<ObjToValidate>
+{
+	public override void Configure(ExpressValidatorBuilder<ObjToValidate> builder)
+		=> builder
+			.AddProperty(o => o.I)
+			.WithValidation(r => r.GreaterThan(0));
+}
+
+var result = ExpressValidator
+	.For<ObjToValidate>(new ObjToValidateProfile())
+	.Validate(objToValidate);
+
+var validator = new ExpressValidatorBuilder<ObjToValidate>()
+	.AddProfile(new ObjToValidateProfile())
+	.Build();
+```
+
+Profiles configure builders; they are not built validators. Multiple profiles and local rules are added in call order. Applying the same profile repeatedly adds duplicate rules.

@@ -4,6 +4,7 @@ ExpressValidator is a library that provides the ability to validate objects usin
 ## Key Features
 
 - Easy on-the-fly creation of object validator class called `ExpressValidator` by using `ExpressValidator.For<T>()`.
+- Reusable validation rule sets with `ValidationProfile<T>` and profile-aware builder and factory APIs.
 - Possibility to dynamically change the parameters of the `FluentValidation` validators.
 - Supports adding a property or field for validation via `AddProperty`, `AddField`, or the unified `AddMember` method.
 - Supports validation of values supplied by `Func` delegates via the `AddFunc` method.
@@ -61,6 +62,33 @@ var validator = new ExpressValidatorBuilder<ObjToValidate>()
 				.Build();
 var result = validator.Validate(new ObjToValidate() { I = i });
 ```
+
+## Reusable Rules with Validation Profiles
+
+Derive from `ValidationProfile<T>` to define a named, reusable set of rules. A profile configures a builder; it is not a built validator.
+
+```csharp
+public sealed class ObjToValidateProfile : ValidationProfile<ObjToValidate>
+{
+	public override void Configure(ExpressValidatorBuilder<ObjToValidate> builder)
+		=> builder
+			.AddProperty(o => o.I)
+			.WithValidation(r => r.GreaterThan(0))
+			.AddProperty(o => o.S)
+			.WithValidation(r => r.NotEmpty());
+}
+
+var result = ExpressValidator
+	.For<ObjToValidate>(new ObjToValidateProfile())
+	.Validate(objToValidate);
+
+var validator = new ExpressValidatorBuilder<ObjToValidate>()
+	.AddProfile(new ObjToValidateProfile())
+	.Build();
+var anotherResult = validator.Validate(objToValidate);
+```
+
+Use `ExpressValidator.For<ObjToValidate>(OnFirstPropertyValidatorFailed.Break, profile)` to specify the failure policy. Multiple profiles can be applied to one builder and combined with local rules in call order. Applying the same profile more than once adds its rules more than once.
 
 ### Using `AddMember`
 

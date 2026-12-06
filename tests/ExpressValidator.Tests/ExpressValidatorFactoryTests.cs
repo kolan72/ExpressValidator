@@ -23,6 +23,35 @@ namespace ExpressValidator.Tests
 		}
 
 		[Test]
+		public void Should_For_With_Profile_ApplyRules()
+		{
+			var result = ExpressValidator.For<ObjWithTwoPublicProps>(new FactoryNumberProfile())
+						   .Validate(new ObjWithTwoPublicProps { I = -1 });
+
+			Assert.That(result.IsValid, Is.False);
+			Assert.That(result.Errors.Count, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void Should_For_With_ModeAndProfile_PreserveValidationMode()
+		{
+			var result = ExpressValidator.For<ObjWithTwoPublicProps>(OnFirstPropertyValidatorFailed.Break, new FactoryTwoRuleProfile())
+						   .Validate(new ObjWithTwoPublicProps { I = -1, S = "too long" });
+
+			Assert.That(result.IsValid, Is.False);
+			Assert.That(result.Errors.Count, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void Should_For_With_Profile_ThrowArgumentNullException_WhenProfileIsNull()
+		{
+			var exception = Assert.Throws<System.ArgumentNullException>(
+				() => ExpressValidator.For<ObjWithTwoPublicProps>((ValidationProfile<ObjWithTwoPublicProps>)null));
+
+			Assert.That(exception.ParamName, Is.EqualTo("profile"));
+		}
+
+		[Test]
 		[TestCase(true)]
 		[TestCase(false)]
 		public void Should_FullChain_Work_When_Validate(bool isValid)
@@ -186,6 +215,24 @@ namespace ExpressValidator.Tests
 
 			ClassicAssert.AreEqual(result1.IsValid, result2.IsValid);
 			ClassicAssert.AreEqual(result1.Errors.Count, result2.Errors.Count);
+		}
+
+		private sealed class FactoryNumberProfile : ValidationProfile<ObjWithTwoPublicProps>
+		{
+			public override void Configure(ExpressValidatorBuilder<ObjWithTwoPublicProps> expressValidatorBuilder)
+				=> expressValidatorBuilder
+					.AddProperty(o => o.I)
+					.WithValidation(r => r.GreaterThan(0));
+		}
+
+		private sealed class FactoryTwoRuleProfile : ValidationProfile<ObjWithTwoPublicProps>
+		{
+			public override void Configure(ExpressValidatorBuilder<ObjWithTwoPublicProps> expressValidatorBuilder)
+				=> expressValidatorBuilder
+					.AddProperty(o => o.I)
+					.WithValidation(r => r.GreaterThan(0))
+					.AddProperty(o => o.S)
+					.WithValidation(r => r.MaximumLength(3));
 		}
 	}
 }

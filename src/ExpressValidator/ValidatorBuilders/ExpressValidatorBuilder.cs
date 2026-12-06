@@ -25,6 +25,27 @@ namespace ExpressValidator
 		}
 
 		/// <summary>
+		/// Applies a validation profile to this builder.
+		/// </summary>
+		/// <param name="profile">The validation profile whose rules will be added to this builder.</param>
+		/// <returns>The same builder instance to continue configuration.</returns>
+		/// <exception cref="ArgumentNullException">Thrown when <paramref name="profile"/> is null.</exception>
+		/// <remarks>
+		/// Profiles are applied in call order. Each call invokes <see cref="ValidationProfile{TObj}.Configure(ExpressValidatorBuilder{TObj})"/>;
+		/// applying the same profile more than once adds its rules more than once.
+		/// </remarks>
+		public ExpressValidatorBuilder<TObj> AddProfile(ValidationProfile<TObj> profile)
+		{
+			if (profile == null)
+			{
+				throw new ArgumentNullException(nameof(profile));
+			}
+
+			profile.Configure(this);
+			return this;
+		}
+
+		/// <summary>
 		/// Adds property to validate.
 		/// </summary>
 		/// <typeparam name="T">A type of <typeparamref name="TObj"/> object property.</typeparam>

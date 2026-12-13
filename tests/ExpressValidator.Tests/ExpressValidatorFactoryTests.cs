@@ -76,6 +76,52 @@ namespace ExpressValidator.Tests
 		}
 
 		[Test]
+		public void Should_Default_Mode_Match_Explicit_Continue()
+		{
+			var defaultModeResult = ExpressValidator.For<ObjWithTwoPublicProps>()
+						   .AddProperty(o => o.I)
+						   .WithValidation(o => o.GreaterThan(0))
+						   .AddProperty(o => o.S)
+						   .WithValidation(o => o.MaximumLength(1))
+						   .Validate(new ObjWithTwoPublicProps() { I = -1, S = "ab" });
+
+			var explicitContinueResult = ExpressValidator.For<ObjWithTwoPublicProps>(OnFirstPropertyValidatorFailed.Continue)
+						   .AddProperty(o => o.I)
+						   .WithValidation(o => o.GreaterThan(0))
+						   .AddProperty(o => o.S)
+						   .WithValidation(o => o.MaximumLength(1))
+						   .Validate(new ObjWithTwoPublicProps() { I = -1, S = "ab" });
+
+			ClassicAssert.AreEqual(false, defaultModeResult.IsValid);
+			ClassicAssert.AreEqual(false, explicitContinueResult.IsValid);
+			ClassicAssert.AreEqual(2, defaultModeResult.Errors.Count);
+			ClassicAssert.AreEqual(defaultModeResult.Errors.Count, explicitContinueResult.Errors.Count);
+		}
+
+		[Test]
+		public void Should_Default_Mode_With_Options_Match_Explicit_Continue()
+		{
+			var options = new ObjWithTwoPublicPropsOptions() { IGreaterThanValue = 100 };
+
+			var defaultModeResult = ExpressValidator.For<ObjWithTwoPublicProps, ObjWithTwoPublicPropsOptions>()
+						   .AddProperty(o => o.I)
+						   .WithValidation((to, opt) => opt.GreaterThan(to.IGreaterThanValue))
+						   .AddProperty(o => o.S)
+						   .WithValidation((to, opt) => opt.MaximumLength(1))
+						   .Validate(new ObjWithTwoPublicProps() { I = 0, S = "ab" }, options);
+
+			var explicitContinueResult = ExpressValidator.For<ObjWithTwoPublicProps, ObjWithTwoPublicPropsOptions>(OnFirstPropertyValidatorFailed.Continue)
+						   .AddProperty(o => o.I)
+						   .WithValidation((to, opt) => opt.GreaterThan(to.IGreaterThanValue))
+						   .AddProperty(o => o.S)
+						   .WithValidation((to, opt) => opt.MaximumLength(1))
+						   .Validate(new ObjWithTwoPublicProps() { I = 0, S = "ab" }, options);
+
+			ClassicAssert.AreEqual(2, defaultModeResult.Errors.Count);
+			ClassicAssert.AreEqual(defaultModeResult.Errors.Count, explicitContinueResult.Errors.Count);
+		}
+
+		[Test]
 		[TestCase(true)]
 		[TestCase(false)]
 		public void Should_FullChain_Work_With_Func(bool isValid)

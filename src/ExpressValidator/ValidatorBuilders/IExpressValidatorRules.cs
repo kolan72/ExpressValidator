@@ -8,7 +8,7 @@ namespace ExpressValidator
 {
 	/// <summary>
 	/// Represents a set of rules for configuring and validating objects of type <typeparamref name="TObj"/>.
-	/// Returned by <see cref="ExpressValidator.For{TObj}()"/>, it exposes methods to add members to validate
+	/// Returned by <see cref="ExpressValidator.For{TObj}(OnFirstPropertyValidatorFailed)"/>, it exposes methods to add members to validate
 	/// along with validation operations, without exposing the underlying builder's <c>Build</c> operation.
 	/// </summary>
 	/// <typeparam name="TObj">A type of object to validate.</typeparam>

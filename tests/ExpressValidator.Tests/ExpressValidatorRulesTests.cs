@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace ExpressValidator.Tests
 {
 	/// <summary>
-	/// Tests for the <see cref="IExpressValidatorRules{TObj}"/> surface returned by <see cref="ExpressValidator.For{TObj}()"/>.
+	/// Tests for the <see cref="IExpressValidatorRules{TObj}"/> surface returned by <see cref="ExpressValidator.For{TObj}(OnFirstPropertyValidatorFailed)"/>.
 	/// </summary>
 	[TestFixture]
 	internal class ExpressValidatorRulesTests

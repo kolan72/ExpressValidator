@@ -1,3 +1,15 @@
+## 0.25.0
+
+- **New feature:** Added the static `ExpressValidator` entry point with `ExpressValidator.For<TObj>()` and `ExpressValidator.For<TObj, TOptions>()`. The returned `IExpressValidatorRules<TObj>` / `IExpressValidatorRules<TObj, TOptions>` APIs provide a fluent `AddProperty`/`AddField`/`AddMember`/`AddFunc` → `WithValidation`/`WithAsyncValidation` → `Validate`/`ValidateAsync` workflow without exposing `Build`. Both `For` methods accept an optional `OnFirstPropertyValidatorFailed` validation mode (default: `Continue`). Use `new ExpressValidatorBuilder<TObj>()` or `new ExpressValidatorBuilder<TObj, TOptions>()` directly when a reusable built validator is needed.
+- **New feature:** Added an expression overload for `WithTemplateArgument` (via `WithMessageTemplateExtensions` on `IWithMessageTemplate<T, TProperty, TOptions>`) that infers the template placeholder name from the selected options member, e.g. `WithTemplateArgument(o => o.CatsCount)` registers `{CatsCount}`.
+- Update coverlet.collector package for ExpressValidator.Tests.Net8.
+- Update Microsoft.NET.Test.Sdk for ExpressValidator.Tests.Net8.csproj.
+- Update NUnit.Analyzers for ExpressValidator.Tests.Net8.csproj.
+- Update NUnit3TestAdapter for ExpressValidator.Tests.Net8.csproj.
+- Update Microsoft.NET.Test.Sdk for ExpressValidator.Tests.Net8.csproj.
+- Updated `README.md`, `NuGet.md`, and the DocFX documentation.
+
+
 ## 0.20.0
 
 - **New Feature:** ExpressValidator now provides the `SetExpressValidator` extension method for `IRuleBuilder<T, TProperty>`, enabling composition-based property validation **without inheriting from `PropertyValidator`**.
